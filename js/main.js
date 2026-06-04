@@ -14,12 +14,20 @@ const formMessage = document.querySelector("#formMessage");
 
 let products = [];
 
+function getFromStorage(key) {
+  return JSON.parse(localStorage.getItem(key)) || [];
+}
+
+function saveToStorage(key, value) {
+  localStorage.setItem(key, JSON.stringify(value));
+}
+
 function getFavorites() {
-  return JSON.parse(localStorage.getItem("favorites")) || [];
+  return getFromStorage("favorites");
 }
 
 function saveFavorites(favorites) {
-  localStorage.setItem("favorites", JSON.stringify(favorites));
+  saveToStorage("favorites", favorites);
 }
 
 function applySavedTheme() {
@@ -32,10 +40,22 @@ function applySavedTheme() {
 
 const toggleTheme = () => {
   document.body.classList.toggle("dark");
-
   const isDark = document.body.classList.contains("dark");
   localStorage.setItem("theme", isDark ? "dark" : "light");
 };
+
+function showLoading() {
+  if (loadingText) loadingText.classList.remove("hidden");
+  if (errorText) errorText.classList.add("hidden");
+}
+
+function hideLoading() {
+  if (loadingText) loadingText.classList.add("hidden");
+}
+
+function showError() {
+  if (errorText) errorText.classList.remove("hidden");
+}
 
 function createProductCard(product) {
   const favorites = getFavorites();
@@ -48,7 +68,7 @@ function createProductCard(product) {
         <h3>${product.title}</h3>
       </a>
 
-      <p>${product.description.slice(0, 80)}...</p>
+      <p>${product.description.slice(0, 85)}...</p>
 
       <div class="card-bottom">
         <strong>$${product.price}</strong>
@@ -73,39 +93,37 @@ function renderProducts(list, container) {
 
 async function fetchProducts() {
   try {
-    if (loadingText) loadingText.classList.remove("hidden");
-    if (errorText) errorText.classList.add("hidden");
+    showLoading();
 
     const response = await fetch(`${API_URL}?limit=30`);
 
     if (!response.ok) {
-      throw new Error("Ошибка загрузки товаров");
+      throw new Error("Products loading error");
     }
 
     const data = await response.json();
     products = data.products;
 
-    if (homeProducts) {
-      renderProducts(products.slice(0, 6), homeProducts);
-    }
-
-    if (productsGrid) {
-      renderProducts(products, productsGrid);
-    }
+    renderProducts(products.slice(0, 6), homeProducts);
+    renderProducts(products, productsGrid);
   } catch (error) {
-    if (errorText) errorText.classList.remove("hidden");
+    showError();
     console.error(error);
   } finally {
-    if (loadingText) loadingText.classList.add("hidden");
+    hideLoading();
   }
 }
 
 function filterAndSortProducts() {
-  const searchValue = searchInput.value.toLowerCase();
+  if (!productsGrid) return;
+
+  const searchValue = searchInput.value.toLowerCase().trim();
   const sortValue = sortSelect.value;
 
   let filteredProducts = products.filter((product) =>
-    product.title.toLowerCase().includes(searchValue)
+    product.title.toLowerCase().includes(searchValue) ||
+    product.category.toLowerCase().includes(searchValue) ||
+    product.description.toLowerCase().includes(searchValue)
   );
 
   if (sortValue === "price-low") {
@@ -124,7 +142,10 @@ function filterAndSortProducts() {
 }
 
 function toggleFavorite(productId) {
-  const product = products.find((item) => item.id === Number(productId));
+  const product =
+    products.find((item) => item.id === Number(productId)) ||
+    getFavorites().find((item) => item.id === Number(productId));
+
   if (!product) return;
 
   let favorites = getFavorites();
@@ -138,13 +159,9 @@ function toggleFavorite(productId) {
 
   saveFavorites(favorites);
 
-  if (productsGrid) {
-    filterAndSortProducts();
-  }
-
-  if (homeProducts) {
-    renderProducts(products.slice(0, 6), homeProducts);
-  }
+  if (productsGrid) filterAndSortProducts();
+  if (homeProducts) renderProducts(products.slice(0, 6), homeProducts);
+  if (favoritesGrid) renderFavorites();
 }
 
 async function fetchProductDetail() {
@@ -154,20 +171,22 @@ async function fetchProductDetail() {
   const id = params.get("id");
 
   if (!id) {
-    if (errorText) errorText.classList.remove("hidden");
+    showError();
     return;
   }
 
   try {
-    if (loadingText) loadingText.classList.remove("hidden");
+    showLoading();
 
     const response = await fetch(`${API_URL}/${id}`);
 
     if (!response.ok) {
-      throw new Error("Товар не найден");
+      throw new Error("Product not found");
     }
 
     const product = await response.json();
+    const favorites = getFavorites();
+    const isFavorite = favorites.some((item) => item.id === product.id);
 
     productDetail.innerHTML = `
       <img class="detail-image" src="${product.thumbnail}" alt="${product.title}" />
@@ -188,11 +207,11 @@ async function fetchProductDetail() {
 
         <div class="hero-actions">
           <button class="btn primary detail-favorite-btn" data-id="${product.id}">
-            Добавить в избранное
+            ${isFavorite ? "Удалить из избранного" : "Добавить в избранное"}
           </button>
 
           <button class="btn secondary update-product-btn" data-id="${product.id}">
-            Обновить рейтинг
+            PATCH: обновить рейтинг
           </button>
 
           <a href="./catalog.html" class="btn secondary">Назад в каталог</a>
@@ -200,10 +219,10 @@ async function fetchProductDetail() {
       </div>
     `;
   } catch (error) {
-    if (errorText) errorText.classList.remove("hidden");
+    showError();
     console.error(error);
   } finally {
-    if (loadingText) loadingText.classList.add("hidden");
+    hideLoading();
   }
 }
 
@@ -228,10 +247,10 @@ async function createProduct(event) {
   event.preventDefault();
 
   const newProduct = {
-    title: document.querySelector("#titleInput").value,
+    title: document.querySelector("#titleInput").value.trim(),
     price: Number(document.querySelector("#priceInput").value),
-    category: document.querySelector("#categoryInput").value,
-    description: document.querySelector("#descriptionInput").value
+    category: document.querySelector("#categoryInput").value.trim(),
+    description: document.querySelector("#descriptionInput").value.trim()
   };
 
   try {
@@ -244,13 +263,18 @@ async function createProduct(event) {
     });
 
     if (!response.ok) {
-      throw new Error("Ошибка отправки формы");
+      throw new Error("POST error");
     }
 
     const data = await response.json();
 
+    const createdProducts = getFromStorage("createdProducts");
+    createdProducts.push(data);
+    saveToStorage("createdProducts", createdProducts);
+
     formMessage.textContent = `Товар "${data.title}" успешно создан через POST-запрос.`;
     formMessage.className = "status success";
+
     addProductForm.reset();
   } catch (error) {
     formMessage.textContent = "Не удалось добавить товар.";
@@ -267,16 +291,18 @@ async function updateProduct(productId) {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        rating: 5
+        rating: 5,
+        stock: 99
       })
     });
 
     if (!response.ok) {
-      throw new Error("Ошибка обновления товара");
+      throw new Error("PATCH error");
     }
 
     const data = await response.json();
-    alert(`PATCH-запрос выполнен. Новый рейтинг товара: ${data.rating}`);
+
+    alert(`PATCH выполнен: рейтинг ${data.rating}, склад ${data.stock}`);
   } catch (error) {
     alert("Не удалось обновить товар.");
     console.error(error);
@@ -306,36 +332,21 @@ if (searchInput && sortSelect) {
   sortSelect.addEventListener("change", filterAndSortProducts);
 }
 
-document.addEventListener("click", (event) => {
-  if (event.target.classList.contains("favorite-btn")) {
-    const productId = event.target.dataset.id;
-    toggleFavorite(productId);
-  }
-
-  if (event.target.classList.contains("detail-favorite-btn")) {
-    const productId = event.target.dataset.id;
-    fetch(`${API_URL}/${productId}`)
-      .then((response) => response.json())
-      .then((product) => {
-        let favorites = getFavorites();
-        const exists = favorites.some((item) => item.id === product.id);
-
-        if (!exists) {
-          favorites.push(product);
-          saveFavorites(favorites);
-          alert("Товар добавлен в избранное.");
-        } else {
-          alert("Этот товар уже есть в избранном.");
-        }
-      });
-  }
-
-  if (event.target.classList.contains("update-product-btn")) {
-    const productId = event.target.dataset.id;
-    updateProduct(productId);
-  }
-});
-
 if (addProductForm) {
   addProductForm.addEventListener("submit", createProduct);
 }
+
+document.addEventListener("click", (event) => {
+  if (event.target.classList.contains("favorite-btn")) {
+    toggleFavorite(event.target.dataset.id);
+  }
+
+  if (event.target.classList.contains("detail-favorite-btn")) {
+    toggleFavorite(event.target.dataset.id);
+    fetchProductDetail();
+  }
+
+  if (event.target.classList.contains("update-product-btn")) {
+    updateProduct(event.target.dataset.id);
+  }
+});
