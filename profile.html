@@ -25,16 +25,29 @@
   <main class="container page">
     <section class="page-head">
       <h1>Профиль и избранное</h1>
-      <p>Все сохранённые товары остаются после перезагрузки страницы.</p>
+      <p>Избранные и созданные товары сохраняются в LocalStorage.</p>
     </section>
 
     <section class="profile-box">
       <h2>Пользователь</h2>
       <p>Имя: Андрей</p>
       <p>Проект: TechStore Pro</p>
+      <p>API: DummyJSON Products API</p>
+    </section>
+
+    <section class="section-head">
+      <h2>Избранное</h2>
+      <p>Товары, которые пользователь добавил из каталога.</p>
     </section>
 
     <section class="products-grid" id="favoritesGrid"></section>
+
+    <section class="section-head">
+      <h2>Созданные товары</h2>
+      <p>Товары, добавленные через POST-форму.</p>
+    </section>
+
+    <section class="products-grid" id="createdProductsGrid"></section>
   </main>
 
   <footer class="footer">

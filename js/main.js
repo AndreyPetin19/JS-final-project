@@ -11,6 +11,7 @@ const searchInput = document.querySelector("#searchInput");
 const sortSelect = document.querySelector("#sortSelect");
 const addProductForm = document.querySelector("#addProductForm");
 const formMessage = document.querySelector("#formMessage");
+const createdProductsGrid = document.querySelector("#createdProductsGrid");
 
 let products = [];
 
@@ -162,6 +163,35 @@ function toggleFavorite(productId) {
   if (productsGrid) filterAndSortProducts();
   if (homeProducts) renderProducts(products.slice(0, 6), homeProducts);
   if (favoritesGrid) renderFavorites();
+}
+
+function renderCreatedProducts() {
+  if (!createdProductsGrid) return;
+
+  const createdProducts = getFromStorage("createdProducts");
+
+  if (createdProducts.length === 0) {
+    createdProductsGrid.innerHTML = `
+      <div class="empty">
+        Созданных товаров пока нет. Откройте страницу добавления и отправьте форму.
+      </div>
+    `;
+    return;
+  }
+
+  createdProductsGrid.innerHTML = createdProducts.map((product) => {
+    return `
+      <article class="product-card">
+        <h3>${product.title}</h3>
+        <p>${product.description}</p>
+
+        <div class="card-bottom">
+          <strong>$${product.price}</strong>
+          <span class="badge">${product.category}</span>
+        </div>
+      </article>
+    `;
+  }).join("");
 }
 
 async function fetchProductDetail() {
@@ -325,6 +355,10 @@ if (productDetail) {
 
 if (favoritesGrid) {
   renderFavorites();
+}
+
+if (createdProductsGrid) {
+  renderCreatedProducts();
 }
 
 if (searchInput && sortSelect) {
