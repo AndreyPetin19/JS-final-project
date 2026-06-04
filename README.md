@@ -101,4 +101,4 @@ https://github.com/AndreyPetin19
 
 ### Vercel
 
-https://vercel.com/andreypetin19s-projects
+https://js-final-project-omega.vercel.app/
