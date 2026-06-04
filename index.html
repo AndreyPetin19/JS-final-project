@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechStore Pro — Главная</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <header class="header">
+    <nav class="navbar container">
+      <a href="./index.html" class="logo">TechStore Pro</a>
+
+      <div class="nav-links">
+        <a href="./index.html">Главная</a>
+        <a href="./catalog.html">Каталог</a>
+        <a href="./add.html">Добавить</a>
+        <a href="./profile.html">Профиль</a>
+      </div>
+
+      <button class="theme-btn" id="themeBtn">Тема</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero container">
+      <div class="hero-content">
+        <p class="badge">JavaScript API Project</p>
+        <h1>Современный каталог техники на JavaScript</h1>
+        <p>
+          Выбирайте смартфоны, ноутбуки, аксессуары и другую технику.
+          Каталог работает через API, поддерживает избранное, поиск и фильтрацию.
+        </p>
+
+        <div class="hero-actions">
+          <a href="./catalog.html" class="btn primary">Открыть каталог</a>
+          <a href="./add.html" class="btn secondary">Добавить товар</a>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <h3>Возможности проекта</h3>
+        <ul>
+          <li>Загрузка товаров через API</li>
+          <li>Поиск и сортировка</li>
+          <li>Избранное через LocalStorage</li>
+          <li>POST и PATCH-запросы</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="container section-head">
+      <h2>Популярные товары</h2>
+      <p>Подборка товаров, загруженных с DummyJSON API.</p>
+    </section>
+
+    <section class="products-grid container" id="homeProducts"></section>
+  </main>
+
+  <footer class="footer">
+    <p>TechStore Pro © 2026</p>
+  </footer>
+
+  <script src="./js/main.js"></script>
+</body>
+</html>

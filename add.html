@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechStore Pro — Добавить товар</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <header class="header">
+    <nav class="navbar container">
+      <a href="./index.html" class="logo">TechStore Pro</a>
+
+      <div class="nav-links">
+        <a href="./index.html">Главная</a>
+        <a href="./catalog.html">Каталог</a>
+        <a href="./add.html">Добавить</a>
+        <a href="./profile.html">Профиль</a>
+      </div>
+
+      <button class="theme-btn" id="themeBtn">Тема</button>
+    </nav>
+  </header>
+
+  <main class="container page">
+    <section class="page-head">
+      <h1>Добавить товар</h1>
+      <p>Создайте новый товар и отправьте данные через POST-запрос.</p>
+    </section>
+
+    <form class="form" id="addProductForm">
+      <label>
+        Название товара
+        <input type="text" id="titleInput" placeholder="Например: Lenovo LOQ" required />
+      </label>
+
+      <label>
+        Цена
+        <input type="number" id="priceInput" placeholder="Например: 999" required />
+      </label>
+
+      <label>
+        Категория
+        <input type="text" id="categoryInput" placeholder="Например: laptops" required />
+      </label>
+
+      <label>
+        Описание
+        <textarea id="descriptionInput" placeholder="Краткое описание товара" required></textarea>
+      </label>
+
+      <button type="submit" class="btn primary">Добавить товар</button>
+      <p id="formMessage" class="status hidden"></p>
+    </form>
+  </main>
+
+  <footer class="footer">
+    <p>TechStore Pro © 2026</p>
+  </footer>
+
+  <script src="./js/main.js"></script>
+</body>
+</html>
