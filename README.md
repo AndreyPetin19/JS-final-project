@@ -52,12 +52,9 @@ TechStore Pro
 fetch("https://dummyjson.com/products?limit=30")
 
 
-## GIT HUB
+### LINKS 
 
 https://github.com/AndreyPetin19
-
-
-## VERCEL
 
 https://vercel.com/andreypetin19s-projects
 
